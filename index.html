@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Monitoring Ujian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#06205a; --bg2:#0a2d80; --panel:#0c3590; --line:#3a7bff;
+  --blue:#35a7ff; --violet:#1f6bff; --white:#ffffff; --mute:#b4d2ff;
+  --ok:#5eead4; --warn:#fbbf24;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{
+  background:
+    radial-gradient(900px 500px at 10% -10%,rgba(53,167,255,.35),transparent 60%),
+    radial-gradient(900px 500px at 100% 0%,rgba(31,107,255,.4),transparent 60%),
+    var(--bg);
+  color:var(--white);font-family:'Exo 2',system-ui,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+header{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;
+  padding:12px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(53,167,255,.2),rgba(31,107,255,.2));
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--violet));
+  display:grid;place-items:center;box-shadow:0 0 22px rgba(53,167,255,.8)}
+.logo svg{width:20px;height:20px}
+h1{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:700;margin:0;letter-spacing:.06em}
+.sub{font-size:.78rem;color:var(--mute)}
+.clock{font-family:'Orbitron',sans-serif;font-size:.95rem;text-align:right;line-height:1.2}
+.clock small{display:block;font-family:'Exo 2',sans-serif;color:var(--mute);font-size:.72rem}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;color:var(--white);cursor:pointer}
+.tab{
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;
+  padding:7px 14px;font-weight:500;transition:.15s;
+}
+.tab:hover{border-color:var(--blue)}
+.tab.on{background:linear-gradient(135deg,var(--blue),var(--violet));border-color:transparent;box-shadow:0 0 18px rgba(53,167,255,.6)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.marq{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--violet),var(--blue));border-bottom:1px solid var(--line);padding:7px 0}
+.mt{display:inline-block;padding-left:100%;font-weight:600;letter-spacing:.04em;animation:run 30s linear infinite}
+.marq:hover .mt{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-100%)}}
+main{flex:1;min-height:0;padding:12px}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:100%}
+#grid[data-mode="1"],#grid[data-mode="2"],#grid[data-mode="3"]{grid-template-columns:1fr}
+#grid[data-mode="1"] .panel:not([data-i="0"]),
+#grid[data-mode="2"] .panel:not([data-i="1"]),
+#grid[data-mode="3"] .panel:not([data-i="2"]){display:none}
+.panel{
+  display:flex;flex-direction:column;min-height:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(53,167,255,.15),0 10px 40px rgba(0,0,0,.4);
+}
+.ph{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(53,167,255,.28),rgba(31,107,255,.28))}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.dot.live{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.wait{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.pt{font-family:'Orbitron',sans-serif;font-size:.85rem;letter-spacing:.05em;margin-right:auto}
+.ib{background:transparent;border:1px solid transparent;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{border-color:var(--blue);color:var(--white)}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pb{flex:1;min-height:0;position:relative;background:#fff}
+.pb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.empty{position:absolute;inset:0;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:var(--mute)}
+.empty b{color:var(--white);font-size:1rem}
+.cta{background:linear-gradient(135deg,var(--blue),var(--violet));border:0;border-radius:10px;padding:9px 18px;font-weight:600}
+dialog{background:var(--bg2);color:var(--white);border:1px solid var(--violet);border-radius:16px;width:min(560px,92vw);padding:22px;box-shadow:0 0 60px rgba(53,167,255,.5)}
+dialog::backdrop{background:rgba(3,5,20,.75);backdrop-filter:blur(4px)}
+dialog h2{font-family:'Orbitron',sans-serif;font-size:1rem;margin:0 0 4px}
+dialog p{margin:0 0 14px;color:var(--mute);font-size:.85rem;max-width:60ch}
+.row{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:10px}
+input{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--white);padding:9px 11px;font:inherit;min-width:0}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 16px}
+@media (max-width:900px){
+  body{overflow:auto}
+  main{overflow:visible}
+  #grid{grid-template-columns:1fr;height:auto}
+  .panel{height:78vh}
+  #grid[data-mode] .panel{height:82vh}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.mt{animation:none;padding:0 12px;white-space:normal}.marq{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="marq" role="marquee"><div class="mt" id="mt"></div></div>
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></div>
+    <div><h1>PORTAL MONITORING UJIAN</h1><div class="sub">Pantau ujian kelas 7, 8, dan 9 secara langsung</div></div>
+  </div>
+  <nav id="tabs" aria-label="Mode tampilan"></nav>
+  <div class="tools">
+    <label class="sub" for="auto">Muat ulang otomatis</label>
+    <select id="auto">
+      <option value="0">Mati</option><option value="30">30 detik</option><option value="60">1 menit</option><option value="300">5 menit</option>
+    </select>
+    <button class="ib" id="reloadAll" title="Muat ulang semua" aria-label="Muat ulang semua"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
+    <button class="ib" id="openSet" title="Atur link ujian" aria-label="Atur link ujian"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <div class="clock"><span id="time">--:--:--</span><small id="date"></small></div>
+  </div>
+</header>
+<main><div id="grid" data-mode="all"></div></main>
+
+<dialog id="dlg">
+  <h2>Atur link ujian</h2>
+  <p>Tempel alamat aplikasi ujian untuk tiap kelas. Pengaturan tersimpan di browser ini.</p>
+  <div id="form"></div>
+  <div class="acts"><button class="ghost" id="cancel">Batal</button><button class="cta" id="save">Simpan link</button></div>
+</dialog>
+
+<script>
+var KEY='portal-ujian-v1';
+var cfg=[{name:'Kelas 7',url:''},{name:'Kelas 8',url:''},{name:'Kelas 9',url:''}];
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.length===3)cfg=s;}catch(e){}
+var grid=document.getElementById('grid'),tabs=document.getElementById('tabs');
+var MKEY='portal-ujian-marq',marq='PORTAL MONITORING UJIAN BERBASIS MOBILE UPT SMP NEGERI 1 KENDURUAN - OPERATOR : MINYANI HARIANTO, S.Kom.';
+try{var sm=localStorage.getItem(MKEY);if(sm)marq=sm;}catch(e){}
+function setMarq(){var m=document.getElementById('mt');m.textContent=marq;m.style.animationDuration=Math.max(15,marq.length*0.2)+'s';}
+setMarq();
+var ICON={
+  re:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>',
+  big:'<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+  tab:'<svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>',
+  fs:'<svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
+};
+function norm(u){u=(u||'').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return u;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+
+function build(){
+  grid.innerHTML='';
+  cfg.forEach(function(c,i){
+    var p=document.createElement('section');p.className='panel';p.dataset.i=i;
+    var url=norm(c.url);
+    p.innerHTML=
+      '<div class="ph"><span class="dot '+(url?'wait':'')+'" id="d'+i+'"></span><span class="pt">'+esc(c.name)+'</span>'+
+      '<button class="ib" data-a="re" title="Muat ulang" aria-label="Muat ulang '+esc(c.name)+'">'+ICON.re+'</button>'+
+      '<button class="ib" data-a="big" title="Perbesar / kecilkan" aria-label="Perbesar '+esc(c.name)+'">'+ICON.big+'</button>'+
+      '<button class="ib" data-a="fs" title="Layar penuh" aria-label="Layar penuh '+esc(c.name)+'">'+ICON.fs+'</button>'+
+      '<button class="ib" data-a="tab" title="Buka di tab baru" aria-label="Buka di tab baru">'+ICON.tab+'</button></div>'+
+      '<div class="pb">'+(url
+        ? '<iframe id="f'+i+'" src="'+esc(url)+'" title="'+esc(c.name)+'" allow="fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>'
+        : '<div class="empty"><b>Link belum diatur</b><span>Tambahkan alamat aplikasi ujian '+esc(c.name)+'.</span><button class="cta" data-a="set">Atur link</button></div>')+
+      '</div>';
+    p.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      var a=b.dataset.a,f=document.getElementById('f'+i);
+      if(a==='re'&&f){f.src=f.src;mark(i,'wait');}
+      if(a==='big'){setMode(grid.dataset.mode==String(i+1)?'all':String(i+1));}
+      if(a==='fs'){var el=p;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}
+      if(a==='tab'&&url)window.open(url,'_blank','noopener');
+      if(a==='set')openDlg();
+    });
+    var f=p.querySelector('iframe');
+    if(f)f.addEventListener('load',function(){mark(i,'live');});
+    grid.appendChild(p);
+  });
+}
+function mark(i,st){var d=document.getElementById('d'+i);if(d)d.className='dot '+st;}
+
+function buildTabs(){
+  tabs.innerHTML='';
+  var items=[['all','Semua kelas']].concat(cfg.map(function(c,i){return[String(i+1),c.name];}));
+  items.forEach(function(it){
+    var b=document.createElement('button');b.className='tab';b.dataset.m=it[0];b.textContent=it[1];
+    b.onclick=function(){setMode(it[0]);};tabs.appendChild(b);
+  });
+  setMode(grid.dataset.mode||'all');
+}
+function setMode(m){
+  grid.dataset.mode=m;
+  Array.prototype.forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.m===m);});
+}
+
+/* pengaturan */
+var dlg=document.getElementById('dlg'),form=document.getElementById('form');
+function openDlg(){
+  form.innerHTML='';
+  cfg.forEach(function(c,i){
+    form.insertAdjacentHTML('beforeend',
+      '<div class="row"><input aria-label="Nama" id="n'+i+'" value="'+esc(c.name)+'"><input aria-label="Link" id="u'+i+'" placeholder="https://ujian.sekolah.sch.id/kelas7" value="'+esc(c.url)+'"></div>');
+  });
+  form.insertAdjacentHTML('beforeend','<div style="margin-top:14px"><label class="sub" for="mq">Teks berjalan di bagian atas</label><input id="mq" style="width:100%;margin-top:6px" value="'+esc(marq)+'"></div>');
+  dlg.showModal();
+}
+document.getElementById('openSet').onclick=openDlg;
+document.getElementById('cancel').onclick=function(){dlg.close();};
+document.getElementById('save').onclick=function(){
+  cfg=cfg.map(function(c,i){return{name:document.getElementById('n'+i).value.trim()||('Kelas '+(7+i)),url:norm(document.getElementById('u'+i).value)};});
+  marq=document.getElementById('mq').value.trim()||marq;
+  try{localStorage.setItem(KEY,JSON.stringify(cfg));localStorage.setItem(MKEY,marq);}catch(e){}
+  setMarq();
+  dlg.close();build();buildTabs();
+};
+
+/* muat ulang */
+function reloadAll(){cfg.forEach(function(c,i){var f=document.getElementById('f'+i);if(f){f.src=f.src;mark(i,'wait');}});}
+document.getElementById('reloadAll').onclick=reloadAll;
+var timer=null;
+document.getElementById('auto').onchange=function(e){
+  clearInterval(timer);var s=+e.target.value;if(s)timer=setInterval(reloadAll,s*1000);
+};
+
+/* jam */
+function tick(){
+  var d=new Date();
+  document.getElementById('time').textContent=d.toLocaleTimeString('id-ID',{hour12:false});
+  document.getElementById('date').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+tick();setInterval(tick,1000);
+
+build();buildTabs();
+if(!cfg.some(function(c){return c.url;}))openDlg();
+</script>
+</body>
+</html>
