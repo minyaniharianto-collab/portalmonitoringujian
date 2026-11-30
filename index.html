@@ -126,8 +126,8 @@ input{background:var(--panel);border:1px solid var(--line);border-radius:10px;co
 </dialog>
 
 <script>
-var KEY='portal-ujian-v1';
-var cfg=[{name:'Kelas 7',url:''},{name:'Kelas 8',url:''},{name:'Kelas 9',url:''}];
+var KEY='portal-ujian-v2';
+var cfg=[{name:'Kelas 7',url:'https://cbt-pro-7.vercel.app/'},{name:'Kelas 8',url:'https://cbtpro8-3lb2.vercel.app/'},{name:'Kelas 9',url:'https://cbtpro9.vercel.app/'}];
 try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.length===3)cfg=s;}catch(e){}
 var grid=document.getElementById('grid'),tabs=document.getElementById('tabs');
 var MKEY='portal-ujian-marq',marq='PORTAL MONITORING UJIAN BERBASIS MOBILE UPT SMP NEGERI 1 KENDURUAN - OPERATOR : MINYANI HARIANTO, S.Kom.';
